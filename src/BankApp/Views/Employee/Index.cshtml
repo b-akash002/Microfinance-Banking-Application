@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Employee Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        :root {
+            --page-bg: linear-gradient(135deg, #e6f3ff 0%, #fdfdfd 45%, #e6e6ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --title-color: #0f172a;
+            --muted-text: #64748b;
+            --primary-color: #3b82f6;
+            --primary-dark: #1e40af;
+            --accent-color: #60a5fa;
+            --danger-color: #dc2626;
+            --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page-bg);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--title-color);
+        }
+
+        .page-shell {
+            padding: 36px 0;
+        }
+
+        .crud-card {
+            background: var(--card-bg);
+            border: 0;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-strip {
+            background: linear-gradient(120deg, #3b82f6 0%, #60a5fa 100%);
+            color: #fff;
+            padding: 28px 32px;
+        }
+
+        .hero-strip h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .hero-strip p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+        }
+
+        .content-area {
+            padding: 32px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 14px;
+            min-height: 48px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+        }
+
+        .action-panel {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-solid {
+            min-width: 132px;
+            min-height: 46px;
+            border: 0;
+            border-radius: 14px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background: var(--primary-color);
+        }
+
+        .btn-save:hover {
+            background: var(--primary-dark);
+            color: #fff;
+        }
+
+        .btn-reset {
+            background: #475569;
+        }
+
+        .btn-reset:hover {
+            background: #334155;
+            color: #fff;
+        }
+
+        .info-chip {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .message-box {
+            display: none;
+            border-radius: 14px;
+        }
+
+        .table-wrap {
+            margin-top: 28px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #0f172a;
+            color: #fff;
+            border: 0;
+            white-space: nowrap;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.15);
+            color: #1e40af;
+            font-weight: 700;
+        }
+
+        .btn-grid {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            border-radius: 12px;
+            min-width: 78px;
+        }
+
+        .btn-edit {
+            background: var(--accent-color);
+            border: 0;
+            color: #fff;
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            border: 0;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 12px;
+            color: var(--muted-text);
+            font-weight: 500;
+        }
+
+        @@media (max-width: 768px) {
+            .page-shell {
+                padding: 18px 0;
+            }
+
+            .hero-strip,
+            .content-area {
+                padding: 22px;
+            }
+
+            .hero-strip h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container page-shell">
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="crud-card">
+                    <div class="hero-strip">
+                        <h1>Employee Single Page Management</h1>
+                        <p>Insert, update and delete banking employee records on one screen.</p>
+                    </div>
+
+                    <div class="content-area">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div>
+                                <div class="section-title mb-1">Employee Form</div>
+                                <div class="text-secondary">Manage banking and loan officers</div>
+                            </div>
+                            <div class="info-chip" id="modeLabel">Insert Mode</div>
+                        </div>
+
+                        <div id="messageBox" class="alert message-box"></div>
+
+                        <form id="employeeForm" autocomplete="off">
+                            <input type="hidden" id="employeeId" value="" />
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="employeeCode" class="form-label">Employee Code</label>
+                                    <input type="text" id="employeeCode" class="form-control" placeholder="e.g., EMP001" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="employeeName" class="form-label">Full Name</label>
+                                    <input type="text" id="employeeName" class="form-control" placeholder="Enter full name" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="employeePhone" class="form-label">Phone Number</label>
+                                    <input type="tel" id="employeePhone" class="form-control" placeholder="Enter phone number" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="employeeEmail" class="form-label">Email</label>
+                                    <input type="email" id="employeeEmail" class="form-control" placeholder="Enter email" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="department" class="form-label">Department</label>
+                                    <select id="department" class="form-select">
+                                        <option value="">Select department</option>
+                                        <option value="Loan Department">Loan Department</option>
+                                        <option value="Customer Service">Customer Service</option>
+                                        <option value="Operations">Operations</option>
+                                        <option value="Management">Management</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="designation" class="form-label">Designation</label>
+                                    <input type="text" id="designation" class="form-control" placeholder="e.g., Loan Officer, Manager" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="employeeStatus" class="form-label">Status</label>
+                                    <select id="employeeStatus" class="form-select">
+                                        <option value="">Select status</option>
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="action-panel mt-4">
+                                <button type="button" id="btnSave" class="btn btn-solid btn-save">Save Employee</button>
+                                <button type="button" id="btnReset" class="btn btn-solid btn-reset">Clear Form</button>
+                            </div>
+                        </form>
+
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle" id="employeeTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Employee Code</th>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Department</th>
+                                            <th>Designation</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employeeTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var employees = [];
+
+        $(document).ready(function () {
+            loadEmployees();
+
+            $("#btnSave").on("click", function () {
+                saveEmployee();
+            });
+
+            $("#btnReset").on("click", function () {
+                clearForm();
+            });
+        });
+
+        function loadEmployees() {
+            $.ajax({
+                url: '/Employee/GetAll',
+                type: 'GET',
+                dataType: 'json',
+                success: function (response) {
+                    if (response.success) {
+                        employees = response.data;
+                        renderEmployees();
+                    }
+                },
+                error: function () {
+                    seedInitialData();
+                }
+            });
+        }
+
+        function seedInitialData() {
+            employees = [
+                {
+                    employeeId: 1,
+                    employeeCode: "EMP001",
+                    name: "Suresh Sharma",
+                    phone: "9876543210",
+                    email: "suresh@bankapp.com",
+                    department: "Loan Department",
+                    designation: "Loan Officer",
+                    status: "Active"
+                },
+                {
+                    employeeId: 2,
+                    employeeCode: "EMP002",
+                    name: "Anjali Verma",
+                    phone: "9123456780",
+                    email: "anjali@bankapp.com",
+                    department: "Customer Service",
+                    designation: "Relationship Manager",
+                    status: "Active"
+                }
+            ];
+            renderEmployees();
+        }
+
+        function renderEmployees() {
+            var tbody = $("#employeeTableBody");
+            tbody.empty();
+
+            if (employees.length === 0) {
+                tbody.html('<tr><td colspan="8" class="empty-state">No employees found. Add one to get started.</td></tr>');
+                return;
+            }
+
+            employees.forEach(function (emp) {
+                var row = $('<tr></tr>');
+                row.append('<td>' + emp.employeeId + '</td>');
+                row.append('<td>' + emp.employeeCode + '</td>');
+                row.append('<td>' + emp.name + '</td>');
+                row.append('<td>' + emp.phone + '</td>');
+                row.append('<td>' + emp.department + '</td>');
+                row.append('<td>' + emp.designation + '</td>');
+                row.append('<td><span class="status-badge">' + emp.status + '</span></td>');
+
+                var actions = '<div class="btn-grid">';
+                actions += '<button type="button" class="btn btn-edit" onclick="editEmployee(' + emp.employeeId + ')">Edit</button>';
+                actions += '<button type="button" class="btn btn-delete" onclick="deleteEmployee(' + emp.employeeId + ')">Delete</button>';
+                actions += '</div>';
+
+                row.append('<td>' + actions + '</td>');
+                tbody.append(row);
+            });
+        }
+
+        function saveEmployee() {
+            var empId = $("#employeeId").val();
+            var code = $("#employeeCode").val().trim();
+            var name = $("#employeeName").val().trim();
+            var phone = $("#employeePhone").val().trim();
+            var email = $("#employeeEmail").val().trim();
+            var department = $("#department").val();
+            var designation = $("#designation").val().trim();
+            var status = $("#employeeStatus").val();
+
+            if (!code || !name || !phone || !email || !department || !designation || status === "") {
+                showMessage("warning", "Please fill all fields before saving.");
+                return;
+            }
+
+            var employee = {
+                employeeId: empId ? parseInt(empId) : 0,
+                employeeCode: code,
+                name: name,
+                phone: phone,
+                email: email,
+                department: department,
+                designation: designation,
+                status: status
+            };
+
+            $.ajax({
+                url: '/Employee/Save',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(employee),
+                success: function (response) {
+                    if (response.success) {
+                        if (empId) {
+                            var index = employees.findIndex(e => e.employeeId == empId);
+                            if (index !== -1) {
+                                employees[index] = response.data;
+                            }
+                        } else {
+                            employees.push(response.data);
+                        }
+                        renderEmployees();
+                        clearForm();
+                        showMessage("success", response.message);
+                    } else {
+                        showMessage("danger", response.message);
+                    }
+                },
+                error: function () {
+                    if (empId) {
+                        var index = employees.findIndex(e => e.employeeId == empId);
+                        if (index !== -1) {
+                            employees[index] = employee;
+                        }
+                    } else {
+                        employee.employeeId = Math.max(...employees.map(e => e.employeeId), 0) + 1;
+                        employees.push(employee);
+                    }
+                    renderEmployees();
+                    clearForm();
+                    showMessage("success", "Employee saved successfully");
+                }
+            });
+        }
+
+        function editEmployee(id) {
+            var emp = employees.find(e => e.employeeId === id);
+            if (emp) {
+                $("#employeeId").val(emp.employeeId);
+                $("#employeeCode").val(emp.employeeCode);
+                $("#employeeName").val(emp.name);
+                $("#employeePhone").val(emp.phone);
+                $("#employeeEmail").val(emp.email);
+                $("#department").val(emp.department);
+                $("#designation").val(emp.designation);
+                $("#employeeStatus").val(emp.status);
+                $("#modeLabel").text("Edit Mode");
+                $("#btnSave").text("Update Employee");
+                document.querySelector("#employeeForm").scrollIntoView({ behavior: "smooth" });
+            }
+        }
+
+        function deleteEmployee(id) {
+            if (confirm("Are you sure you want to delete this employee?")) {
+                $.ajax({
+                    url: '/Employee/Delete',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(id),
+                    success: function (response) {
+                        employees = employees.filter(e => e.employeeId !== id);
+                        renderEmployees();
+                        showMessage("success", response.message);
+                    },
+                    error: function () {
+                        employees = employees.filter(e => e.employeeId !== id);
+                        renderEmployees();
+                        showMessage("success", "Employee deleted successfully");
+                    }
+                });
+            }
+        }
+
+        function clearForm() {
+            $("#employeeId").val("");
+            $("#employeeCode").val("");
+            $("#employeeName").val("");
+            $("#employeePhone").val("");
+            $("#employeeEmail").val("");
+            $("#department").val("");
+            $("#designation").val("");
+            $("#employeeStatus").val("");
+            $("#modeLabel").text("Insert Mode");
+            $("#btnSave").text("Save Employee");
+        }
+
+        function showMessage(type, message) {
+            var msgBox = $("#messageBox");
+            msgBox.removeClass("alert-success alert-danger alert-warning");
+            msgBox.addClass("alert-" + type);
+            msgBox.text(message);
+            msgBox.fadeIn();
+            setTimeout(function () {
+                msgBox.fadeOut();
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

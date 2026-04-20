@@ -1,0 +1,397 @@
+@{
+    ViewData["Title"] = "Transaction Management";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Transaction Statistics -->
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Transactions</h5>
+                    <h2 class="card-text"><span id="totalTransactions">0</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Total Amount</h5>
+                    <h2 class="card-text">₹<span id="totalAmount">0</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Credits</h5>
+                    <h2 class="card-text"><span id="creditCount">0</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Debits</h5>
+                    <h2 class="card-text"><span id="debitCount">0</span></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Transaction History</h4>
+                    <div>
+                        <button class="btn btn-primary me-2" onclick="showTransactionModal()">
+                            <i class="fas fa-plus"></i> New Transaction
+                        </button>
+                        <button class="btn btn-secondary" onclick="showTransferModal()">
+                            <i class="fas fa-exchange-alt"></i> Transfer
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="filterTransactionType" class="form-label">Transaction Type:</label>
+                            <select class="form-select" id="filterTransactionType" onchange="loadTransactions()">
+                                <option value="">All Types</option>
+                                <option value="Credit">Credit</option>
+                                <option value="Debit">Debit</option>
+                                <option value="Transfer">Transfer</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="transactionStatus" class="form-label">Status:</label>
+                            <select class="form-select" id="transactionStatus" onchange="loadTransactions()">
+                                <option value="">All Status</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-secondary w-100" onclick="loadTransactions()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="transactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Reference</th>
+                                    <th>Customer</th>
+                                    <th>Account</th>
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Modal -->
+<div class="modal fade" id="transactionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Record Transaction</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="transactionForm">
+                    <input type="hidden" id="transactionId">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="txCustomerId" class="form-label">Customer:</label>
+                                <select class="form-select" id="txCustomerId" required onchange="loadCustomerAccounts()">
+                                    <option value="">Select Customer</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="txAccountId" class="form-label">Account:</label>
+                                <select class="form-select" id="txAccountId" required>
+                                    <option value="">Select Account</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="txType" class="form-label">Transaction Type:</label>
+                                <select class="form-select" id="txType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Credit">Credit (Deposit)</option>
+                                    <option value="Debit">Debit (Withdrawal)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="txAmount" class="form-label">Amount (₹):</label>
+                                <input type="number" class="form-control" id="txAmount" step="0.01" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="txDescription" class="form-label">Description:</label>
+                        <textarea class="form-control" id="txDescription" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveTransaction()">Save Transaction</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transfer Modal -->
+<div class="modal fade" id="transferModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Transfer Funds</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="transferForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="fromAccountId" class="form-label">From Account:</label>
+                                <select class="form-select" id="fromAccountId" required>
+                                    <option value="">Select Source Account</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="toAccountId" class="form-label">To Account:</label>
+                                <select class="form-select" id="toAccountId" required>
+                                    <option value="">Select Destination Account</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="transferAmount" class="form-label">Amount (₹):</label>
+                        <input type="number" class="form-control" id="transferAmount" step="0.01" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="transferDescription" class="form-label">Description:</label>
+                        <textarea class="form-control" id="transferDescription" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="processTransfer()">Transfer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadTransactions();
+            loadTransactionStats();
+            loadCustomers();
+            loadAccounts();
+        });
+
+        function loadTransactions() {
+            var txType = $('#filterTransactionType').val();
+            var status = $('#transactionStatus').val();
+
+            $.get('@Url.Action("GetAll", "Transaction")', {
+                    transactionType: txType,
+                    status: status
+                })
+                .done(function(response) {
+                    if (response.success) {
+                        renderTransactionsTable(response.data);
+                    } else {
+                        alert(response.message);
+                    }
+                });
+        }
+
+        function renderTransactionsTable(transactions) {
+            var tbody = $('#transactionsTable tbody');
+            tbody.empty();
+
+            transactions.forEach(function(tx) {
+                var row = '<tr>' +
+                    '<td>' + tx.transactionId + '</td>' +
+                    '<td>' + (tx.referenceNumber || 'N/A') + '</td>' +
+                    '<td>' + (tx.customerName || 'N/A') + '</td>' +
+                    '<td>Account #' + tx.accountId + '</td>' +
+                    '<td>₹' + tx.amount.toFixed(2) + '</td>' +
+                    '<td><span class="badge bg-' + (tx.transactionType === 'Credit' ? 'success' : 'warning') + '">' + tx.transactionType + '</span></td>' +
+                    '<td>' + new Date(tx.transactionDate).toLocaleDateString() + '</td>' +
+                    '<td><span class="badge bg-' + (tx.status === 'Completed' ? 'success' : 'info') + '">' + tx.status + '</span></td>' +
+                    '<td>' +
+                        '<button class="btn btn-sm btn-info" onclick="viewTransaction(' + tx.transactionId + ')">View</button>' +
+                    '</td>' +
+                    '</tr>';
+                tbody.append(row);
+            });
+        }
+
+        function loadTransactionStats() {
+            $.get('@Url.Action("GetStats", "Transaction")')
+                .done(function(response) {
+                    if (response.success) {
+                        var stats = response.data;
+                        $('#totalTransactions').text(stats.totalTransactions || 0);
+                        $('#totalAmount').text((stats.totalAmount || 0).toFixed(2));
+                        $('#creditCount').text(stats.creditTransactions || 0);
+                        $('#debitCount').text(stats.debitTransactions || 0);
+                    }
+                });
+        }
+
+        function loadCustomers() {
+            $.get('@Url.Action("GetAll", "Customer")')
+                .done(function(response) {
+                    if (response.success) {
+                        var select = $('#txCustomerId');
+                        select.empty();
+                        select.append('<option value="">Select Customer</option>');
+                        response.data.forEach(function(customer) {
+                            select.append('<option value="' + customer.customerId + '">' + customer.name + '</option>');
+                        });
+                    }
+                });
+        }
+
+        function loadAccounts() {
+            $.get('@Url.Action("GetAll", "Account")')
+                .done(function(response) {
+                    if (response.success) {
+                        var fromSelect = $('#fromAccountId');
+                        var toSelect = $('#toAccountId');
+                        
+                        fromSelect.empty();
+                        toSelect.empty();
+                        
+                        fromSelect.append('<option value="">Select Source Account</option>');
+                        toSelect.append('<option value="">Select Destination Account</option>');
+                        
+                        response.data.forEach(function(account) {
+                            fromSelect.append('<option value="' + account.accountId + '">Account #' + account.accountId + ' - ' + (account.customerName || 'N/A') + '</option>');
+                            toSelect.append('<option value="' + account.accountId + '">Account #' + account.accountId + ' - ' + (account.customerName || 'N/A') + '</option>');
+                        });
+                    }
+                });
+        }
+
+        function loadCustomerAccounts() {
+            var customerId = $('#txCustomerId').val();
+            if (!customerId) return;
+
+            $.get('@Url.Action("GetByCustomer", "Account")', { customerId: customerId })
+                .done(function(response) {
+                    if (response.success) {
+                        var select = $('#txAccountId');
+                        select.empty();
+                        select.append('<option value="">Select Account</option>');
+                        response.data.forEach(function(account) {
+                            select.append('<option value="' + account.accountId + '">Account #' + account.accountId + ' (Balance: ₹' + account.balance.toFixed(2) + ')</option>');
+                        });
+                    }
+                });
+        }
+
+        function showTransactionModal() {
+            $('#transactionForm')[0].reset();
+            $('#transactionId').val('');
+            $('#transactionModal').modal('show');
+        }
+
+        function showTransferModal() {
+            $('#transferForm')[0].reset();
+            $('#transferModal').modal('show');
+        }
+
+        function saveTransaction() {
+            var formData = {
+                transactionId: $('#transactionId').val() || 0,
+                customerId: $('#txCustomerId').val(),
+                accountId: $('#txAccountId').val(),
+                amount: parseFloat($('#txAmount').val()),
+                transactionType: $('#txType').val(),
+                description: $('#txDescription').val()
+            };
+
+            $.post('@Url.Action("Create", "Transaction")', formData)
+                .done(function(response) {
+                    if (response.success) {
+                        $('#transactionModal').modal('hide');
+                        loadTransactions();
+                        loadTransactionStats();
+                        alert('Transaction recorded successfully');
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                })
+                .fail(function() {
+                    alert('Error recording transaction');
+                });
+        }
+
+        function processTransfer() {
+            var formData = {
+                fromAccountId: parseInt($('#fromAccountId').val()),
+                toAccountId: parseInt($('#toAccountId').val()),
+                amount: parseFloat($('#transferAmount').val()),
+                description: $('#transferDescription').val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("Transfer", "Transaction")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    if (response.success) {
+                        $('#transferModal').modal('hide');
+                        loadTransactions();
+                        loadTransactionStats();
+                        alert('Transfer completed successfully');
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function() {
+                    alert('Error processing transfer');
+                }
+            });
+        }
+    </script>
+}

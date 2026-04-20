@@ -1,0 +1,295 @@
+@{
+    ViewData["Title"] = "Arrear Management";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Arrear Statistics -->
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Total Arrears</h5>
+                    <h2 class="card-text">₹<span id="totalArrears">0</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Overdue EMI</h5>
+                    <h2 class="card-text"><span id="overdueEMI">0</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Missed Meetings</h5>
+                    <h2 class="card-text"><span id="missedMeetings">0</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <h5 class="card-title">Escalated Cases</h5>
+                    <h2 class="card-text"><span id="escalatedCases">0</span></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Arrear Tracking</h4>
+                    <button class="btn btn-primary" onclick="showCreateModal()">
+                        <i class="fas fa-plus"></i> New Arrear
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="filterArrearType" class="form-label">Arrear Type:</label>
+                            <select class="form-select" id="filterArrearType" onchange="loadArrears()">
+                                <option value="">All Types</option>
+                                <option value="Missed EMI">Missed EMI</option>
+                                <option value="Missed Meeting">Missed Meeting</option>
+                                <option value="Both">EMI & Meeting</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="filterArrearStatus" class="form-label">Status:</label>
+                            <select class="form-select" id="filterArrearStatus" onchange="loadArrears()">
+                                <option value="">All Status</option>
+                                <option value="Active">Active</option>
+                                <option value="Escalated">Escalated</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-secondary w-100" onclick="loadArrears()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="arrearsTable">
+                            <thead>
+                                <tr>
+                                    <th>Arrear ID</th>
+                                    <th>Customer</th>
+                                    <th>Loan</th>
+                                    <th>Arrear Amount</th>
+                                    <th>Type</th>
+                                    <th>Days Overdue</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Arrear Details Modal -->
+<div class="modal fade" id="arrearModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Arrear Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="arrearForm">
+                    <input type="hidden" id="arrearId">
+                    <div class="row" id="arrearDetails"></div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6>Resolution Actions</h6>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="resolutionType" class="form-label">Resolution Type:</label>
+                                <select class="form-select" id="resolutionType">
+                                    <option value="">Select Action</option>
+                                    <option value="Recovered">Mark as Recovered</option>
+                                    <option value="Waived">Waive Arrear</option>
+                                    <option value="Escalate">Escalate Case</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="recoveryAmount" class="form-label">Recovery Amount (₹):</label>
+                                <input type="number" class="form-control" id="recoveryAmount" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="remark" class="form-label">Remark:</label>
+                        <textarea class="form-control" id="remark" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-warning" onclick="escalateArrear()">Escalate</button>
+                <button type="button" class="btn btn-success" onclick="resolveArrear()">Resolve</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadArrears();
+            loadArrearStats();
+        });
+
+        function loadArrears() {
+            var arrearType = $('#filterArrearType').val();
+            var status = $('#filterArrearStatus').val();
+
+            $.get('@Url.Action("GetActive", "Arrear")', {
+                    arrearType: arrearType,
+                    status: status
+                })
+                .done(function(response) {
+                    if (response.success) {
+                        renderArrearsTable(response.data);
+                    } else {
+                        alert(response.message);
+                    }
+                });
+        }
+
+        function renderArrearsTable(arrears) {
+            var tbody = $('#arrearsTable tbody');
+            tbody.empty();
+
+            arrears.forEach(function(arrear) {
+                var daysOverdue = Math.floor((new Date() - new Date(arrear.createdAt)) / (1000 * 60 * 60 * 24));
+                var row = '<tr>' +
+                    '<td>' + arrear.arrearId + '</td>' +
+                    '<td>' + (arrear.customerName || 'N/A') + '</td>' +
+                    '<td>Loan #' + arrear.loanId + '</td>' +
+                    '<td>₹' + arrear.arrearAmount.toFixed(2) + '</td>' +
+                    '<td>' + (arrear.arrearType || 'EMI Missed') + '</td>' +
+                    '<td>' + daysOverdue + ' days</td>' +
+                    '<td><span class="badge bg-' + getArrearStatusColor(arrear.status) + '">' + arrear.status + '</span></td>' +
+                    '<td>' +
+                        '<button class="btn btn-sm btn-info" onclick="viewArrearDetails(' + arrear.arrearId + ')">View</button>' +
+                    '</td>' +
+                    '</tr>';
+                tbody.append(row);
+            });
+        }
+
+        function getArrearStatusColor(status) {
+            switch(status) {
+                case 'Active': return 'danger';
+                case 'Escalated': return 'warning';
+                case 'Resolved': return 'success';
+                default: return 'secondary';
+            }
+        }
+
+        function loadArrearStats() {
+            $.get('@Url.Action("GetStats", "Arrear")')
+                .done(function(response) {
+                    if (response.success) {
+                        var stats = response.data;
+                        $('#totalArrears').text(stats.totalArrearAmount ? stats.totalArrearAmount.toFixed(2) : '0');
+                        $('#overdueEMI').text(stats.overdueEMICount || 0);
+                        $('#missedMeetings').text(stats.missedMeetingsCount || 0);
+                        $('#escalatedCases').text(stats.escalatedCount || 0);
+                    }
+                });
+        }
+
+        function showCreateModal() {
+            $('#arrearForm')[0].reset();
+            $('#arrearId').val('');
+            $('#arrearModal').modal('show');
+        }
+
+        function viewArrearDetails(arrearId) {
+            $.get('@Url.Action("GetById", "Arrear")', { id: arrearId })
+                .done(function(response) {
+                    if (response.success) {
+                        var arrear = response.data;
+                        $('#arrearId').val(arrear.arrearId);
+                        
+                        var details = '<div class="col-md-6"><p><strong>Customer:</strong> ' + (arrear.customerName || 'N/A') + '</p></div>' +
+                            '<div class="col-md-6"><p><strong>Loan ID:</strong> ' + arrear.loanId + '</p></div>' +
+                            '<div class="col-md-6"><p><strong>Arrear Amount:</strong> ₹' + arrear.arrearAmount.toFixed(2) + '</p></div>' +
+                            '<div class="col-md-6"><p><strong>Arrear Type:</strong> ' + (arrear.arrearType || 'N/A') + '</p></div>' +
+                            '<div class="col-12"><p><strong>Remarks:</strong> ' + (arrear.remarks || 'N/A') + '</p></div>';
+                        
+                        $('#arrearDetails').html(details);
+                        $('#arrearModal').modal('show');
+                    }
+                });
+        }
+
+        function resolveArrear() {
+            var arrearId = $('#arrearId').val();
+            var resolutionType = $('#resolutionType').val();
+            var recoveryAmount = parseFloat($('#recoveryAmount').val()) || 0;
+            var remark = $('#remark').val();
+
+            if (!resolutionType) {
+                alert('Please select a resolution type');
+                return;
+            }
+
+            $.post('@Url.Action("Resolve", "Arrear")', {
+                    arrearId: arrearId,
+                    resolutionType: resolutionType,
+                    recoveryAmount: recoveryAmount,
+                    remarks: remark
+                })
+                .done(function(response) {
+                    if (response.success) {
+                        $('#arrearModal').modal('hide');
+                        loadArrears();
+                        loadArrearStats();
+                        alert('Arrear resolved successfully');
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                });
+        }
+
+        function escalateArrear() {
+            var arrearId = $('#arrearId').val();
+            var remark = $('#remark').val();
+
+            $.post('@Url.Action("Escalate", "Arrear")', {
+                    arrearId: arrearId,
+                    remarks: remark
+                })
+                .done(function(response) {
+                    if (response.success) {
+                        $('#arrearModal').modal('hide');
+                        loadArrears();
+                        loadArrearStats();
+                        alert('Arrear escalated successfully');
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                });
+        }
+    </script>
+}

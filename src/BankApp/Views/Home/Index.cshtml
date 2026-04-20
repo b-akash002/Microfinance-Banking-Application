@@ -1,0 +1,240 @@
+﻿@{
+    ViewData["Title"] = "BankApp - Microfinance Management System";
+}
+
+<style>
+    .microfinance-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 20px;
+        border-radius: 12px;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .microfinance-header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+
+    .microfinance-header p {
+        margin: 10px 0 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+
+    .module-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+
+    .module-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 28px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .module-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        text-decoration: none;
+    }
+
+    .module-card.targets {
+        border-top: 4px solid #d97706;
+    }
+
+    .module-card.targets .icon {
+        color: #d97706;
+    }
+
+    .module-card.customers {
+        border-top: 4px solid #0f766e;
+    }
+
+    .module-card.customers .icon {
+        color: #0f766e;
+    }
+
+    .module-card.loans {
+        border-top: 4px solid #ec4899;
+    }
+
+    .module-card.loans .icon {
+        color: #ec4899;
+    }
+
+    .module-card.employees {
+        border-top: 4px solid #3b82f6;
+    }
+
+    .module-card.employees .icon {
+        color: #3b82f6;
+    }
+
+    .module-icon {
+        font-size: 36px;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,0,0,0.05);
+        border-radius: 12px;
+    }
+
+    .module-card h3 {
+        margin: 0;
+        font-size: 1.3rem;
+        color: #1e293b;
+    }
+
+    .module-card p {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.95rem;
+        flex-grow: 1;
+    }
+
+    .module-card .btn {
+        align-self: fit-content;
+        margin-top: auto;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .workflow-section {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 28px;
+        margin-bottom: 40px;
+    }
+
+    .workflow-section h2 {
+        color: #0f172a;
+        margin-bottom: 20px;
+    }
+
+    .workflow-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+    }
+
+    .workflow-step {
+        background: white;
+        padding: 16px;
+        border-radius: 12px;
+        text-align: center;
+        border: 2px solid #e2e8f0;
+    }
+
+    .workflow-step-number {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        background: #667eea;
+        color: white;
+        border-radius: 50%;
+        line-height: 40px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .workflow-step h4 {
+        margin: 8px 0;
+        color: #1e293b;
+    }
+
+    .workflow-step p {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="microfinance-header">
+    <h1>🏦 BankApp Microfinance</h1>
+    <p>Complete Single-Page Management System for Targets, Customers, Loans & Employees</p>
+</div>
+
+<div class="workflow-section">
+    <h2>📋 Microfinance Workflow</h2>
+    <div class="workflow-steps">
+        <div class="workflow-step">
+            <div class="workflow-step-number">1</div>
+            <h4>Identify Target</h4>
+            <p>Register potential clients</p>
+        </div>
+        <div class="workflow-step">
+            <div class="workflow-step-number">2</div>
+            <h4>Apply for Loan</h4>
+            <p>Submit loan application</p>
+        </div>
+        <div class="workflow-step">
+            <div class="workflow-step-number">3</div>
+            <h4>Convert to Customer</h4>
+            <p>Approve and convert to client</p>
+        </div>
+        <div class="workflow-step">
+            <div class="workflow-step-number">4</div>
+            <h4>Manage Loan</h4>
+            <p>Track repayments & status</p>
+        </div>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 24px; color: #0f172a;">📚 Management Modules</h2>
+
+<div class="module-grid">
+    <a href="@Url.Action("Index", "Target")" class="module-card targets">
+        <div class="module-icon icon">🎯</div>
+        <h3>Targets</h3>
+        <p>Manage potential clients before loan approval. Track occupation, income, and conversion status.</p>
+        <div class="btn btn-sm" style="background-color: #d97706; color: white;">Manage Targets →</div>
+    </a>
+
+    <a href="@Url.Action("Index", "Customer")" class="module-card customers">
+        <div class="module-icon icon">👥</div>
+        <h3>Customers</h3>
+        <p>Manage approved customers and clients. View contact information and account details.</p>
+        <div class="btn btn-sm" style="background-color: #0f766e; color: white;">Manage Customers →</div>
+    </a>
+
+    <a href="@Url.Action("Index", "Loan")" class="module-card loans">
+        <div class="module-icon icon">💰</div>
+        <h3>Loans</h3>
+        <p>Create and manage loans with multiple types: Personal, Business, Agricultural, or MicroCredit.</p>
+        <div class="btn btn-sm" style="background-color: #ec4899; color: white;">Manage Loans →</div>
+    </a>
+
+    <a href="@Url.Action("Index", "Employee")" class="module-card employees">
+        <div class="module-icon icon">💼</div>
+        <h3>Banking Employees</h3>
+        <p>Manage loan officers and customer service staff. Track departments and designations.</p>
+        <div class="btn btn-sm" style="background-color: #3b82f6; color: white;">Manage Employees →</div>
+    </a>
+</div>
+
+<div style="background: #eff6ff; border-left: 4px solid #0369a1; padding: 20px; border-radius: 8px; margin-top: 40px;">
+    <h4 style="margin-top: 0; color: #0369a1;">✨ Key Features</h4>
+    <ul style="margin: 0; padding-left: 20px; color: #1e293b;">
+        <li><strong>Single Page CRUD:</strong> Insert, Update, Delete all on one screen - no separate pages needed</li>
+        <li><strong>Loan Type Management:</strong> Personal, Business, Agricultural, MicroCredit with interest rate tracking</li>
+        <li><strong>Target to Client Conversion:</strong> Seamless workflow from target identification to client creation</li>
+        <li><strong>Employee Management:</strong> Manage banking staff across departments and designations</li>
+        <li><strong>Responsive Design:</strong> Beautiful, modern UI using Bootstrap 5 with custom styling</li>
+        <li><strong>Real-Time Updates:</strong> AJAX-based interface for fast, smooth operations</li>
+    </ul>
+</div>
+

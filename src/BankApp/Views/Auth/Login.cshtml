@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Bank Application Login</h3>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+         @*            <div class="alert alert-info">
+                        <strong>Sample Login Credentials:</strong><br>
+                        SM: username <code>sm001</code>, password <code>password123</code><br>
+                        BM: username <code>bm001</code>, password <code>password123</code><br>
+                        BCM: username <code>bcm001</code>, password <code>password123</code><br>
+                        Admin: username <code>admin</code>, password <code>password123</code>
+                    </div> *@
+
+                    <form id="loginForm" method="post" action="@Url.Action("Login", "Auth")">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary" id="loginBtn">
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                Login
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#loginForm').on('submit', function(e) {
+                e.preventDefault();
+                $('#loginBtn').prop('disabled', true);
+                $('#loginBtn .spinner-border').removeClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("Login", "Auth")',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            window.location.href = '@Url.Action("Index", "Home")';
+                        } else {
+                            $('#loginBtn').prop('disabled', false);
+                            $('#loginBtn .spinner-border').addClass('d-none');
+                            alert(response.message || 'Login failed');
+                        }
+                    },
+                    error: function() {
+                        $('#loginBtn').prop('disabled', false);
+                        $('#loginBtn .spinner-border').addClass('d-none');
+                        alert('An error occurred during login');
+                    }
+                });
+            });
+        });
+    </script>
+}

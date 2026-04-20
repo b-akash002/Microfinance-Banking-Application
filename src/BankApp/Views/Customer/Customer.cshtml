@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Customer Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        :root {
+            --page-bg: linear-gradient(135deg, #eff6ff 0%, #fdfdfd 45%, #e0f2fe 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --title-color: #0f172a;
+            --muted-text: #64748b;
+            --primary-color: #0f766e;
+            --primary-dark: #115e59;
+            --accent-color: #f59e0b;
+            --danger-color: #dc2626;
+            --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page-bg);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--title-color);
+        }
+
+        .page-shell {
+            padding: 36px 0;
+        }
+
+        .crud-card {
+            background: var(--card-bg);
+            border: 0;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-strip {
+            background: linear-gradient(120deg, #0f766e 0%, #0ea5e9 100%);
+            color: #fff;
+            padding: 28px 32px;
+        }
+
+        .hero-strip h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .hero-strip p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+        }
+
+        .content-area {
+            padding: 32px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 14px;
+            min-height: 48px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.15);
+        }
+
+        .action-panel {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-solid {
+            min-width: 132px;
+            min-height: 46px;
+            border: 0;
+            border-radius: 14px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background: var(--primary-color);
+        }
+
+        .btn-save:hover {
+            background: var(--primary-dark);
+            color: #fff;
+        }
+
+        .btn-reset {
+            background: #475569;
+        }
+
+        .btn-reset:hover {
+            background: #334155;
+            color: #fff;
+        }
+
+        .info-chip {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(15, 118, 110, 0.1);
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .message-box {
+            display: none;
+            border-radius: 14px;
+        }
+
+        .table-wrap {
+            margin-top: 28px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #0f172a;
+            color: #fff;
+            border: 0;
+            white-space: nowrap;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.15);
+            color: #92400e;
+            font-weight: 700;
+        }
+
+        .btn-grid {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            border-radius: 12px;
+            min-width: 78px;
+        }
+
+        .btn-edit {
+            background: var(--accent-color);
+            border: 0;
+            color: #111827;
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            border: 0;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 12px;
+            color: var(--muted-text);
+            font-weight: 500;
+        }
+
+        @@media (max-width: 768px) {
+            .page-shell {
+                padding: 18px 0;
+            }
+
+            .hero-strip,
+            .content-area {
+                padding: 22px;
+            }
+
+            .hero-strip h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container page-shell">
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="crud-card">
+                    <div class="hero-strip">
+                        <h1>Customer Single Page Management</h1>
+                        <p>Insert, update and delete customer records on one screen using HTML, CSS, JavaScript, jQuery and Bootstrap.</p>
+                    </div>
+
+                    <div class="content-area">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div>
+                                <div class="section-title mb-1">Customer Form</div>
+                                <div class="text-secondary">Same page style applied to another controller view in your project.</div>
+                            </div>
+                            <div class="info-chip" id="modeLabel">Insert Mode</div>
+                        </div>
+
+                        <div id="messageBox" class="alert message-box"></div>
+
+                        <form id="customerForm" autocomplete="off">
+                            <input type="hidden" id="customerId" value="" />
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="customerCode" class="form-label">Customer Code</label>
+                                    <input type="text" id="customerCode" class="form-control" placeholder="Enter customer code" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="customerName" class="form-label">Customer Name</label>
+                                    <input type="text" id="customerName" class="form-control" placeholder="Enter customer name" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="phoneNumber" class="form-label">Phone Number</label>
+                                    <input type="text" id="phoneNumber" class="form-control" placeholder="Enter phone number" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="city" class="form-label">City</label>
+                                    <input type="text" id="city" class="form-control" placeholder="Enter city" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" id="email" class="form-control" placeholder="Enter email" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select id="status" class="form-select">
+                                        <option value="">Select status</option>
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="action-panel mt-4">
+                                <button type="button" id="btnSave" class="btn btn-solid btn-save">Save Customer</button>
+                                <button type="button" id="btnReset" class="btn btn-solid btn-reset">Clear Form</button>
+                            </div>
+                        </form>
+
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle" id="customerTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Customer Code</th>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>City</th>
+                                            <th>Email</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customerTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var storageKey = "bankapp_customers";
+
+        $(document).ready(function () {
+            seedInitialData();
+            renderCustomers();
+
+            $("#btnSave").on("click", function () {
+                saveCustomer();
+            });
+
+            $("#btnReset").on("click", function () {
+                clearForm();
+            });
+        });
+
+        function seedInitialData() {
+            var customers = getCustomers();
+            if (customers.length > 0) {
+                return;
+            }
+
+            var sampleCustomers = [
+                {
+                    id: 1,
+                    customerCode: "CUST1001",
+                    customerName: "Amit Joshi",
+                    phoneNumber: "9876543210",
+                    city: "Pune",
+                    email: "amit@example.com",
+                    status: "Active"
+                },
+                {
+                    id: 2,
+                    customerCode: "CUST1002",
+                    customerName: "Neha Patil",
+                    phoneNumber: "9123456780",
+                    city: "Mumbai",
+                    email: "neha@example.com",
+                    status: "Inactive"
+                }
+            ];
+
+            localStorage.setItem(storageKey, JSON.stringify(sampleCustomers));
+        }
+
+        function getCustomers() {
+            var data = localStorage.getItem(storageKey);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setCustomers(customers) {
+            localStorage.setItem(storageKey, JSON.stringify(customers));
+        }
+
+        function getNextId(customers) {
+            if (customers.length === 0) {
+                return 1;
+            }
+
+            var maxId = Math.max.apply(Math, customers.map(function (item) {
+                return item.id;
+            }));
+
+            return maxId + 1;
+        }
+
+        function saveCustomer() {
+            var id = $("#customerId").val();
+            var customerCode = $("#customerCode").val().trim();
+            var customerName = $("#customerName").val().trim();
+            var phoneNumber = $("#phoneNumber").val().trim();
+            var city = $("#city").val().trim();
+            var email = $("#email").val().trim();
+            var status = $("#status").val();
+
+            if (customerCode === "" || customerName === "" || phoneNumber === "" || city === "" || email === "" || status === "") {
+                showMessage("warning", "Please fill all fields before saving.");
+                return;
+            }
+
+            var customers = getCustomers();
+
+            if (isDuplicateCustomerCode(customers, customerCode, id)) {
+                showMessage("danger", "Customer code already exists.");
+                return;
+            }
+
+            if (id === "") {
+                var newCustomer = {
+                    id: getNextId(customers),
+                    customerCode: customerCode,
+                    customerName: customerName,
+                    phoneNumber: phoneNumber,
+                    city: city,
+                    email: email,
+                    status: status
+                };
+
+                customers.push(newCustomer);
+                setCustomers(customers);
+                showMessage("success", "Customer inserted successfully.");
+            } else {
+                var customerId = parseInt(id);
+                var record = customers.find(function (item) {
+                    return item.id === customerId;
+                });
+
+                if (!record) {
+                    showMessage("danger", "Record not found for update.");
+                    return;
+                }
+
+                record.customerCode = customerCode;
+                record.customerName = customerName;
+                record.phoneNumber = phoneNumber;
+                record.city = city;
+                record.email = email;
+                record.status = status;
+
+                setCustomers(customers);
+                showMessage("success", "Customer updated successfully.");
+            }
+
+            renderCustomers();
+            clearForm();
+        }
+
+        function renderCustomers() {
+            var customers = getCustomers();
+            var body = $("#customerTableBody");
+            body.empty();
+
+            if (customers.length === 0) {
+                body.html('<tr><td colspan="8" class="empty-state">No customer records found.</td></tr>');
+                return;
+            }
+
+            $.each(customers, function (index, item) {
+                var row = ''
+                    + '<tr>'
+                    + '<td>' + item.id + '</td>'
+                    + '<td>' + escapeHtml(item.customerCode) + '</td>'
+                    + '<td>' + escapeHtml(item.customerName) + '</td>'
+                    + '<td>' + escapeHtml(item.phoneNumber) + '</td>'
+                    + '<td>' + escapeHtml(item.city) + '</td>'
+                    + '<td>' + escapeHtml(item.email) + '</td>'
+                    + '<td><span class="status-badge">' + escapeHtml(item.status) + '</span></td>'
+                    + '<td>'
+                    + '<div class="btn-grid">'
+                    + '<button type="button" class="btn btn-sm btn-edit" onclick="editCustomer(' + item.id + ')">Edit</button>'
+                    + '<button type="button" class="btn btn-sm btn-delete" onclick="deleteCustomer(' + item.id + ')">Delete</button>'
+                    + '</div>'
+                    + '</td>'
+                    + '</tr>';
+
+                body.append(row);
+            });
+        }
+
+        function editCustomer(id) {
+            var customers = getCustomers();
+            var record = customers.find(function (item) {
+                return item.id === id;
+            });
+
+            if (!record) {
+                showMessage("danger", "Unable to load the selected record.");
+                return;
+            }
+
+            $("#customerId").val(record.id);
+            $("#customerCode").val(record.customerCode);
+            $("#customerName").val(record.customerName);
+            $("#phoneNumber").val(record.phoneNumber);
+            $("#city").val(record.city);
+            $("#email").val(record.email);
+            $("#status").val(record.status);
+            $("#btnSave").text("Update Customer");
+            $("#modeLabel").text("Update Mode");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        function deleteCustomer(id) {
+            var confirmDelete = confirm("Are you sure you want to delete this customer?");
+            if (!confirmDelete) {
+                return;
+            }
+
+            var customers = getCustomers();
+            var filteredCustomers = customers.filter(function (item) {
+                return item.id !== id;
+            });
+
+            setCustomers(filteredCustomers);
+            renderCustomers();
+            clearForm();
+            showMessage("success", "Customer deleted successfully.");
+        }
+
+        function clearForm() {
+            $("#customerId").val("");
+            $("#customerCode").val("");
+            $("#customerName").val("");
+            $("#phoneNumber").val("");
+            $("#city").val("");
+            $("#email").val("");
+            $("#status").val("");
+            $("#btnSave").text("Save Customer");
+            $("#modeLabel").text("Insert Mode");
+        }
+
+        function isDuplicateCustomerCode(customers, customerCode, currentId) {
+            return customers.some(function (item) {
+                var isSameCustomerCode = item.customerCode.toLowerCase() === customerCode.toLowerCase();
+                var isDifferentRecord = String(item.id) !== String(currentId);
+                return isSameCustomerCode && isDifferentRecord;
+            });
+        }
+
+        function showMessage(type, message) {
+            $("#messageBox")
+                .stop(true, true)
+                .removeClass("alert-success alert-danger alert-warning alert-info")
+                .addClass("alert-" + type)
+                .text(message)
+                .fadeIn(200);
+
+            setTimeout(function () {
+                $("#messageBox").fadeOut(300);
+            }, 2500);
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
