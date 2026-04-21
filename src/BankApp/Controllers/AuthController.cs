@@ -32,7 +32,7 @@ namespace BankApp.Controllers
                     // Store user session
                     HttpContext.Session.SetString("EmployeeId", employee.EmployeeId.ToString());
                     HttpContext.Session.SetString("EmployeeName", employee.Name);
-                    HttpContext.Session.SetString("EmployeeRole", employee.Role);
+                    HttpContext.Session.SetString("EmployeeRole", employee.Designation);
                     HttpContext.Session.SetString("Username", employee.Username);
 
                     return RedirectToAction("Index", "Home");

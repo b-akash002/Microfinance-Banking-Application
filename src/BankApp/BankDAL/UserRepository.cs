@@ -16,10 +16,8 @@ namespace BankApp.BankDAL
         public Employee? GetByUsername(string username)
         {
             using var connection = _db.CreateConnection();
-            using var command = new SqlCommand(@"
-                SELECT EmployeeId, Name, Username, PasswordHash, Designation, Status, CreatedAt, UpdatedAt
-                FROM Employees
-                WHERE Username = @Username AND Status = 'Active'", connection);
+            using var command = new SqlCommand("sp_GetEmployeeByUsername", connection);
+            command.CommandType = CommandType.StoredProcedure;
             command.Parameters.AddWithValue("@Username", username);
             connection.Open();
 

@@ -134,13 +134,14 @@ namespace BankApp.BLL
             using var sha256 = SHA256.Create();
             var bytes = Encoding.UTF8.GetBytes(password);
             var hash = sha256.ComputeHash(bytes);
-            return Convert.ToBase64String(hash);
+            // Convert to HEX format to match database
+            return BitConverter.ToString(hash).Replace("-", "").ToLower();
         }
 
         private bool VerifyPassword(string password, string hash)
         {
             var hashedPassword = HashPassword(password);
-            return hashedPassword == hash;
+            return hashedPassword == hash.ToLower();
         }
     }
 }

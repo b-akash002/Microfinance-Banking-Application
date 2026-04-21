@@ -299,6 +299,83 @@ namespace BankApp.Controllers
             }
         }
 
+        // PUT: Target/Update - Update target (for Kendo Grid)
+        [HttpPut]
+        public IActionResult Update([FromBody] Target model)
+        {
+            if (!AuthController.IsUserLoggedIn(HttpContext))
+            {
+                return Json(new { success = false, message = "Unauthorized" });
+            }
+
+            try
+            {
+                var targetService = new TargetService(_db);
+                var currentEmployee = AuthController.GetCurrentEmployee(HttpContext, _authService);
+
+                var existingTarget = targetService.GetById(model.TargetId);
+                if (existingTarget == null)
+                {
+                    return Json(new { success = false, message = "Target not found" });
+                }
+
+                // Check permissions
+                if (existingTarget.SMEmpId != currentEmployee.EmployeeId)
+                {
+                    return Json(new { success = false, message = "Unauthorized to modify this target" });
+                }
+
+                targetService.Update(model);
+
+                return Json(new { success = true, message = "Target updated successfully", data = model });
+            }
+            catch (ArgumentException ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error updating target: {ex.Message}");
+                return Json(new { success = false, message = "Error updating target" });
+            }
+        }
+
+        // POST: Target/Create - Create new target (for Kendo Grid)
+        [HttpPost]
+        public IActionResult Create([FromBody] Target model)
+        {
+            if (!AuthController.IsUserLoggedIn(HttpContext))
+            {
+                return Json(new { success = false, message = "Unauthorized" });
+            }
+
+            try
+            {
+                var targetService = new TargetService(_db);
+                var currentEmployee = AuthController.GetCurrentEmployee(HttpContext, _authService);
+
+                // Only SM can create targets
+                if (!currentEmployee.IsSM)
+                {
+                    return Json(new { success = false, message = "Only Sales Managers can create targets" });
+                }
+
+                model.SMEmpId = currentEmployee.EmployeeId;
+                targetService.Create(model);
+
+                return Json(new { success = true, message = "Target created successfully", data = model });
+            }
+            catch (ArgumentException ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error creating target: {ex.Message}");
+                return Json(new { success = false, message = "Error creating target" });
+            }
+        }
+
         // GET: Target/GetVillages - Get available villages
         [HttpGet]
         public IActionResult GetVillages()

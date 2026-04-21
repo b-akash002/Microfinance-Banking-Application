@@ -38,6 +38,7 @@
 
                         <div class="d-grid">
                             <button type="submit" class="btn btn-primary" id="loginBtn">
+                                
                                 <span class="spinner-border spinner-border-sm d-none" role="status"></span>
                                 Login
                             </button>
@@ -58,7 +59,9 @@
                 $('#loginBtn .spinner-border').removeClass('d-none');
 
                 $.ajax({
+                    debugger    
                     url: '@Url.Action("Login", "Auth")',
+                    debugger
                     type: 'POST',
                     data: $(this).serialize(),
                     success: function(response) {

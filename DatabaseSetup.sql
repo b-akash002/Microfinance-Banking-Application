@@ -398,6 +398,129 @@ BEGIN
 END
 GO
 
+-- Employees
+CREATE PROCEDURE sp_GetEmployeeByUsername
+    @Username NVARCHAR(100)
+AS
+BEGIN
+    SELECT EmployeeId, Name, Username, PasswordHash, Designation, Status, CreatedAt, UpdatedAt
+    FROM Employees
+    WHERE Username = @Username AND Status = 'Active';
+END
+GO
+
+CREATE PROCEDURE sp_GetAllEmployees
+AS
+BEGIN
+    SELECT EmployeeId, Name, Username, Designation, Status, CreatedAt, UpdatedAt
+    FROM Employees
+    WHERE Status = 'Active'
+    ORDER BY CreatedAt DESC;
+END
+GO
+
+CREATE PROCEDURE sp_InsertEmployee
+    @EmployeeCode NVARCHAR(50),
+    @Name NVARCHAR(200),
+    @Phone NVARCHAR(50),
+    @Email NVARCHAR(200),
+    @Department NVARCHAR(100),
+    @Designation NVARCHAR(100),
+    @Username NVARCHAR(100),
+    @PasswordHash NVARCHAR(500)
+AS
+BEGIN
+    INSERT INTO Employees (EmployeeCode, Name, Phone, Email, Department, Designation, Username, PasswordHash)
+    VALUES (@EmployeeCode, @Name, @Phone, @Email, @Department, @Designation, @Username, @PasswordHash);
+END
+GO
+
+CREATE PROCEDURE sp_UpdateEmployee
+    @EmployeeId INT,
+    @Name NVARCHAR(200),
+    @Phone NVARCHAR(50),
+    @Email NVARCHAR(200),
+    @Department NVARCHAR(100),
+    @Designation NVARCHAR(100),
+    @Username NVARCHAR(100)
+AS
+BEGIN
+    UPDATE Employees SET Name = @Name, Phone = @Phone, Email = @Email, Department = @Department, Designation = @Designation, Username = @Username, UpdatedAt = SYSUTCDATETIME()
+    WHERE EmployeeId = @EmployeeId;
+END
+GO
+
+CREATE PROCEDURE sp_ChangeEmployeePassword
+    @EmployeeId INT,
+    @PasswordHash NVARCHAR(500)
+AS
+BEGIN
+    UPDATE Employees SET PasswordHash = @PasswordHash, UpdatedAt = SYSUTCDATETIME()
+    WHERE EmployeeId = @EmployeeId;
+END
+GO
+
+-- Targets
+CREATE PROCEDURE sp_GetAllTargets
+AS
+BEGIN
+    SELECT TargetId, Name, SpouseName, Phone, Address, Email, OccupationType, MonthlyIncome, Status, ConvertedCustomerId, SMEmpId, Village, CreatedAt, UpdatedAt
+    FROM Targets;
+END
+GO
+
+CREATE PROCEDURE sp_GetTargetById
+    @TargetId INT
+AS
+BEGIN
+    SELECT TargetId, Name, SpouseName, Phone, Address, Email, OccupationType, MonthlyIncome, Status, ConvertedCustomerId, SMEmpId, Village, CreatedAt, UpdatedAt
+    FROM Targets WHERE TargetId = @TargetId;
+END
+GO
+
+CREATE PROCEDURE sp_InsertTarget
+    @Name NVARCHAR(200),
+    @SpouseName NVARCHAR(200),
+    @Phone NVARCHAR(50),
+    @Address NVARCHAR(500),
+    @Email NVARCHAR(200),
+    @OccupationType NVARCHAR(100),
+    @MonthlyIncome DECIMAL(18,2),
+    @SMEmpId INT,
+    @Village NVARCHAR(200)
+AS
+BEGIN
+    INSERT INTO Targets (Name, SpouseName, Phone, Address, Email, OccupationType, MonthlyIncome, SMEmpId, Village)
+    VALUES (@Name, @SpouseName, @Phone, @Address, @Email, @OccupationType, @MonthlyIncome, @SMEmpId, @Village);
+END
+GO
+
+CREATE PROCEDURE sp_UpdateTarget
+    @TargetId INT,
+    @Name NVARCHAR(200),
+    @SpouseName NVARCHAR(200),
+    @Phone NVARCHAR(50),
+    @Address NVARCHAR(500),
+    @Email NVARCHAR(200),
+    @OccupationType NVARCHAR(100),
+    @MonthlyIncome DECIMAL(18,2),
+    @Status NVARCHAR(50),
+    @Village NVARCHAR(200)
+AS
+BEGIN
+    UPDATE Targets SET Name = @Name, SpouseName = @SpouseName, Phone = @Phone, Address = @Address, Email = @Email, OccupationType = @OccupationType, MonthlyIncome = @MonthlyIncome, Status = @Status, Village = @Village, UpdatedAt = SYSUTCDATETIME()
+    WHERE TargetId = @TargetId;
+END
+GO
+
+CREATE PROCEDURE sp_DeleteTarget
+    @TargetId INT
+AS
+BEGIN
+    DELETE FROM Targets WHERE TargetId = @TargetId;
+END
+GO
+
 CREATE PROCEDURE sp_UpdateArrear
     @ArrearId INT,
     @LoanId INT,

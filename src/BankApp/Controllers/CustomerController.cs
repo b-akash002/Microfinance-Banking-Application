@@ -223,6 +223,78 @@ namespace BankApp.Controllers
             }
         }
 
+        // PUT: Customer/Update - Update customer (for Kendo Grid)
+        [HttpPut]
+        public IActionResult Update([FromBody] Customer model)
+        {
+            if (!AuthController.IsUserLoggedIn(HttpContext))
+            {
+                return Json(new { success = false, message = "Unauthorized" });
+            }
+
+            try
+            {
+                var customerService = new CustomerService(_db);
+                var currentEmployee = AuthController.GetCurrentEmployee(HttpContext, _authService);
+
+                var existingCustomer = customerService.GetById(model.CustomerId);
+                if (existingCustomer == null)
+                {
+                    return Json(new { success = false, message = "Customer not found" });
+                }
+
+                // Check permissions based on role
+                if (currentEmployee.IsSM && existingCustomer.SMEmpId != currentEmployee.EmployeeId)
+                {
+                    return Json(new { success = false, message = "Unauthorized to modify this customer" });
+                }
+
+                customerService.Update(model);
+
+                return Json(new { success = true, message = "Customer updated successfully", data = model });
+            }
+            catch (ArgumentException ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error updating customer: {ex.Message}");
+                return Json(new { success = false, message = "Error updating customer" });
+            }
+        }
+
+        // POST: Customer/Create - Create new customer (for Kendo Grid)
+        [HttpPost]
+        public IActionResult Create([FromBody] Customer model)
+        {
+            if (!AuthController.IsUserLoggedIn(HttpContext))
+            {
+                return Json(new { success = false, message = "Unauthorized" });
+            }
+
+            try
+            {
+                var customerService = new CustomerService(_db);
+                var currentEmployee = AuthController.GetCurrentEmployee(HttpContext, _authService);
+
+                // Set the SM employee ID
+                model.SMEmpId = currentEmployee.EmployeeId;
+                customerService.Create(model);
+
+                return Json(new { success = true, message = "Customer created successfully", data = model });
+            }
+            catch (ArgumentException ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error creating customer: {ex.Message}");
+                return Json(new { success = false, message = "Error creating customer" });
+            }
+        }
+
         // GET: Customer/GetGroups - Get available groups for customer assignment
         [HttpGet]
         public IActionResult GetGroups()
